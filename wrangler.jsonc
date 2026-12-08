@@ -1,0 +1,13 @@
+{
+  "name": "metronome-sync",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "."
+  },
+  "routes": [
+    {
+      "pattern": "metronome.erkekin.com",
+      "custom_domain": true
+    }
+  ]
+}
