@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Synchronizing Metronomes — Coupled Oscillator Simulation</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>
+          Synchronizing Metronomes
+          <span id="statusPill" class="status-pill">
+            <span class="dot"></span>
+            <span id="statusText">SYNCHRONIZING</span>
+          </span>
+        </h1>
+        <p>Mechanical metronomes on a lightweight movable board resting on rolling cans (Pantaleone coupled-oscillator physics)</p>
+      </div>
+
+      <div class="top-actions">
+        <a
+          href="https://github.com/erkekin/metronome-sync"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-github"
+          title="View source code and contribute on GitHub"
+        >
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+          <span>Contribute in GitHub</span>
+        </a>
+        <button id="soundBtn" class="btn btn-sound" title="Toggle mechanical tick audio">
+          <span id="soundIcon">🔇</span>
+          <span id="soundLabel">Sound Off</span>
+        </button>
+        <button id="pauseBtn" class="btn" title="Pause or resume simulation">
+          <span id="pauseLabel">⏸ Pause</span>
+        </button>
+        <button id="randomBtn" class="btn btn-primary" title="Reset with random phases">
+          ↻ Randomize
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-card">
+      <canvas id="stageCanvas" aria-label="Synchronizing metronomes simulation canvas"></canvas>
+    </main>
+
+    <section class="dashboard">
+      <!-- Controls Panel -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Experiment Setup</span>
+          <div class="segmented" role="group" aria-label="Base mode">
+            <button id="modeFreeBtn" class="active" data-mode="free">Free on Cans</button>
+            <button id="modeLockedBtn" data-mode="locked">Locked on Table</button>
+          </div>
+        </div>
+
+        <div class="presets">
+          <span style="font-size: 11.5px; color: var(--muted); margin-right: 2px;">Presets:</span>
+          <button class="preset-btn" data-count="2">2 (Pair)</button>
+          <button class="preset-btn active" data-count="5">5 (Classic)</button>
+          <button class="preset-btn" data-count="12">12 (Ensemble)</button>
+          <button class="preset-btn" data-count="32">32 (Ikeguchi Grid)</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-item">
+            <div class="control-label">
+              <span>Metronomes (N)</span>
+              <strong id="countVal">5</strong>
+            </div>
+            <input id="countSlider" type="range" min="2" max="32" step="1" value="5" />
+          </div>
+
+          <div class="control-item">
+            <div class="control-label">
+              <span>Tempo (BPM)</span>
+              <strong id="bpmVal">160 BPM</strong>
+            </div>
+            <input id="bpmSlider" type="range" min="80" max="220" step="2" value="160" />
+          </div>
+
+          <div class="control-item">
+            <div class="control-label">
+              <span>Board Coupling (Lightness)</span>
+              <strong id="couplingVal">35%</strong>
+            </div>
+            <input id="couplingSlider" type="range" min="0.05" max="0.65" step="0.02" value="0.35" />
+          </div>
+
+          <div class="control-item">
+            <div class="control-label">
+              <span>Frequency Detuning</span>
+              <strong id="detuneVal">0.8%</strong>
+            </div>
+            <input id="detuneSlider" type="range" min="0" max="0.05" step="0.002" value="0.008" />
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="antiPhaseBtn" class="btn">⇄ Anti-Phase Start</button>
+          <button id="nudgeBtn" class="btn">⇢ Nudge Board</button>
+        </div>
+      </div>
+
+      <!-- Telemetry Panel -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Phase Coherence Telemetry</span>
+        </div>
+
+        <div class="telemetry-body">
+          <div class="phase-wrap">
+            <canvas id="phaseCanvas"></canvas>
+            <span class="phase-caption">Kuramoto Phase Circle</span>
+          </div>
+
+          <div class="chart-wrap">
+            <div class="metrics-row">
+              <div class="metric">
+                <span>Sync Order (R)</span>
+                <strong id="orderVal" style="color: var(--emerald);">0.00</strong>
+              </div>
+              <div class="metric">
+                <span>Board Sway (x)</span>
+                <strong id="boardVal" style="color: var(--accent);">0.00</strong>
+              </div>
+            </div>
+            <canvas id="chartCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
