@@ -51,11 +51,16 @@ const renderer = new SimulationRenderer(stageCanvas, phaseCanvas, chartCanvas);
 let paused = false;
 let lastTime = performance.now();
 
-// Resize handling
+// Resize handling (including mobile orientation & dynamic viewport changes)
 function handleResize() {
   renderer.resize();
 }
 window.addEventListener('resize', handleResize);
+if (typeof ResizeObserver !== 'undefined') {
+  const ro = new ResizeObserver(handleResize);
+  ro.observe(stageCanvas);
+  ro.observe(chartCanvas);
+}
 handleResize();
 
 // Sound toggle

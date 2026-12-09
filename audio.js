@@ -48,6 +48,17 @@ export class MetronomeAudio {
     if (this.ctx.state === 'suspended') {
       this.ctx.resume();
     }
+
+    // Unlock Web Audio playback on iOS Safari via a silent 1-sample buffer
+    try {
+      const silent = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+      const src = this.ctx.createBufferSource();
+      src.buffer = silent;
+      src.connect(this.ctx.destination);
+      src.start(0);
+    } catch (_) {
+      // Ignore if already unlocked
+    }
   }
 
   setEnabled(enabled) {

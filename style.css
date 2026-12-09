@@ -176,6 +176,8 @@ html, body {
   height: 410px;
   cursor: grab;
   user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
 }
 
 #stageCanvas.dragging {
@@ -411,15 +413,46 @@ input[type="range"]::-webkit-slider-thumb:hover {
     grid-template-columns: 1fr;
   }
   #stageCanvas {
-    height: 340px;
+    height: 330px;
   }
 }
 
 @media (max-width: 540px) {
+  .app {
+    padding: 12px 12px 20px;
+    gap: 12px;
+  }
+  .brand h1 {
+    font-size: 17px;
+    flex-wrap: wrap;
+  }
+  .top-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .top-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+  #stageCanvas {
+    height: 290px;
+  }
+  .card {
+    padding: 14px;
+  }
+  .card-header {
+    flex-wrap: wrap;
+  }
   .controls-grid {
     grid-template-columns: 1fr;
   }
   .telemetry-body {
     grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .chart-wrap {
+    width: 100%;
   }
 }

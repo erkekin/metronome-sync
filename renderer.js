@@ -251,17 +251,15 @@ export class SimulationRenderer {
     ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
     ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
     ctx.textAlign = 'left';
-    ctx.fillText(
-      sim.baseLocked
-        ? 'BASE LOCKED — Metronomes are mechanically uncoupled'
-        : 'MOVABLE BASE ON ROLLING CANS — Click any metronome to perturb, or drag board',
-      16,
-      H - 14
-    );
+    const compact = W < 540;
+    const hintText = sim.baseLocked
+      ? (compact ? 'BASE LOCKED (uncoupled)' : 'BASE LOCKED — Metronomes are mechanically uncoupled')
+      : (compact ? 'Tap metronome or drag board' : 'MOVABLE BASE ON ROLLING CANS — Click any metronome to perturb, or drag board');
+    ctx.fillText(hintText, 14, H - 14);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
-    ctx.fillText(`t = ${sim.time.toFixed(1)}s`, W - 16, H - 14);
+    ctx.fillText(`t = ${sim.time.toFixed(1)}s`, W - 14, H - 14);
 
     ctx.restore();
   }
